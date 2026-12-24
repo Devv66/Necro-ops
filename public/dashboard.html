@@ -6,130 +6,367 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>NecroOps — Incident Revival Console</title>
 <style>
-:root{--bg:#100d16;--panel:#171221;--panel2:#1f1830;--line:#322747;--ink:#efe9fb;--mut:#a99cc4;--vio:#a78bfa;--amber:#f0b35e;--mint:#6ee7b7;--rose:#fb7185}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;
-background:radial-gradient(950px 460px at 90% -10%,#2c1d4d 0,transparent 60%),radial-gradient(700px 380px at 0 110%,#33220f 0,transparent 55%),var(--bg)}
-.wrap{max-width:1220px;margin:0 auto;padding:28px 26px 64px}
-.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
-h1{font-size:32px;margin:0;letter-spacing:-.02em}h1 span{color:var(--vio)}
-.lede{color:var(--mut);margin:6px 0 0;max-width:700px}
-.clock{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;text-align:right}
-.clock b{font-size:20px;font-variant-numeric:tabular-nums}.clock small{display:block;color:var(--mut)}
-.sim{border:1px solid #5a431c;background:#2a1f0c;color:var(--amber);border-radius:14px;padding:13px 16px;margin:20px 0;font-size:14px}
-.sim b{letter-spacing:.05em}
-.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
-.panel{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px}
-.panel h2{font-size:16px;margin:0}.hint{color:var(--mut);font-size:13px;margin:4px 0 16px}
-.timeline{position:relative;margin-left:8px;padding-left:30px}
-.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--vio),var(--amber),var(--mint));opacity:.45}
-.step{position:relative;padding:9px 0;opacity:.45;transition:.5s}
-.step:before{content:"";position:absolute;left:-29px;top:15px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--panel)}
-.step.done{opacity:1}.step.done:before{border-color:var(--mint);background:var(--mint);box-shadow:0 0 14px rgba(110,231,183,.7)}
-.step.now{opacity:1}.step.now:before{border-color:var(--amber);background:var(--amber);animation:pulse 1.4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(240,179,94,.55)}100%{box-shadow:0 0 0 14px rgba(240,179,94,0)}}
-.step b{display:block}.step span{color:var(--mut);font-size:13px}
-.term{background:#0c0913;border:1px solid var(--line);border-radius:14px;padding:16px;font:13px/1.75 ui-monospace,Consolas,monospace;min-height:308px}
-.term .ok{color:var(--mint)}.term .warn{color:var(--amber)}.term .bad{color:var(--rose)}.term .dim{color:var(--mut)}
-.term div{animation:line .35s ease both}@keyframes line{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
-.cursor{display:inline-block;width:8px;height:15px;background:var(--vio);vertical-align:-2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;transition:.3s}
-.stat:hover{transform:translateY(-3px);border-color:#4a3866}
-.stat small{color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
-.stat .num{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
-.stat p{color:var(--mut);margin:2px 0 0;font-size:13px}
-.bar{height:9px;border-radius:99px;background:#241a38;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--vio),var(--mint));transition:width 1.6s ease}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
-.cols ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
-footer{color:var(--mut);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
-@media(max-width:900px){.grid,.cols{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--void:#050807;--panel:#0a100d;--panel2:#0e1712;--line:#1d2f24;--ink:#d9f2e2;--mut:#7d9a88;--nec:#4ade80;--ember:#ff7a3c;--blood:#f25555;--mx:50%;--my:30%}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--void);color:var(--ink);font:15px/1.65 ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;overflow-x:hidden}
+::selection{background:var(--nec);color:#03130a}
+a{color:var(--nec)}
+:focus-visible{outline:2px solid var(--nec);outline-offset:3px}
+#embers{position:fixed;inset:0;z-index:0;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(680px circle at var(--mx) var(--my),rgba(74,222,128,.09),transparent 60%),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.75))}
+.scanlines{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 26px 90px}
+header{display:flex;align-items:center;gap:18px;padding:22px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:.18em;font-size:15px}
+.brand span{color:var(--nec)}
+.brand small{display:block;letter-spacing:.03em;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;padding:8px 13px;transition:.2s}
+nav a::before{content:"./";color:var(--line)}
+nav a:hover{color:var(--nec);background:rgba(74,222,128,.07)}
+.status-pill{border:1px solid #245c38;color:var(--nec);padding:6px 13px;font-size:12px;letter-spacing:.08em;background:rgba(10,26,17,.8)}
+.status-pill i{display:inline-block;width:8px;height:8px;background:var(--nec);margin-right:8px;animation:flicker 2.6s steps(1) infinite}
+@keyframes flicker{0%,88%,100%{opacity:1}90%,94%{opacity:.25}92%{opacity:.7}}
+.hero{padding:58px 0 20px;display:grid;grid-template-columns:1.02fr .98fr;gap:46px;align-items:center}
+.prompt{color:var(--mut);font-size:13.5px}
+.prompt b{color:var(--ember);font-weight:400}
+h1{font-size:clamp(38px,5.6vw,66px);line-height:1.04;margin:16px 0;letter-spacing:-.02em;font-weight:700;text-transform:uppercase}
+h1 .dead{color:transparent;-webkit-text-stroke:1.5px var(--mut)}
+h1 .alive{color:var(--nec);text-shadow:0 0 26px rgba(74,222,128,.55)}
+.lede{color:var(--mut);font-size:16px;max-width:540px;margin:0 0 26px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;font-weight:700;padding:14px 24px;letter-spacing:.04em;transition:box-shadow .25s,background .25s,color .25s;will-change:transform}
+.btn.primary{background:var(--nec);color:#03130a;box-shadow:0 0 0 rgba(74,222,128,0)}
+.btn.primary:hover{box-shadow:0 0 34px rgba(74,222,128,.5)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink);background:rgba(10,16,13,.7)}
+.btn.ghost:hover{border-color:var(--ember);color:var(--ember)}
+.hero-note{color:var(--mut);font-size:12.5px;margin-top:20px;max-width:540px}
+.hero-note b{color:var(--ember);font-weight:400}
+/* terminal */
+.term{background:linear-gradient(180deg,rgba(14,23,18,.96),rgba(7,12,9,.97));border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 50px 90px -40px rgba(0,0,0,.95),0 0 60px -30px rgba(74,222,128,.35);transform-style:preserve-3d;will-change:transform}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--mut);font-size:12px}
+.term-bar .sq{width:11px;height:11px;border:1px solid var(--line)}
+.term-bar .sq.r{background:rgba(242,85,85,.5)}.term-bar .sq.a{background:rgba(255,122,60,.5)}.term-bar .sq.g{background:rgba(74,222,128,.5)}
+.term-bar span{margin-left:8px;letter-spacing:.06em}
+.term-body{padding:22px 22px 26px;font-size:13.5px;min-height:330px}
+.term-body .line{white-space:pre-wrap;word-break:break-word;margin:0 0 7px}
+.line .t{color:var(--mut)}
+.line .ok{color:var(--nec)}
+.line .warn{color:var(--ember)}
+.line .err{color:var(--blood)}
+.line .dim{color:var(--mut)}
+.cursor{display:inline-block;width:9px;height:17px;background:var(--nec);vertical-align:-3px;animation:blinkc 1s steps(1) infinite}
+@keyframes blinkc{50%{opacity:0}}
+.vitals{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.vitals div{padding:16px 20px;border-right:1px solid var(--line)}
+.vitals div:last-child{border-right:0}
+.vitals small{color:var(--mut);text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;display:block}
+.vitals b{font-size:24px;font-variant-numeric:tabular-nums}
+.vitals b em{font-style:normal;color:var(--nec)}
+section{margin-top:88px}
+.sec-head{max-width:720px;margin-bottom:32px}
+.eyebrow{color:var(--ember);letter-spacing:.24em;font-size:11.5px;text-transform:uppercase}
+h2{font-size:clamp(27px,3.8vw,40px);margin:10px 0 8px;letter-spacing:-.015em;text-transform:uppercase;font-weight:700}
+.hint{color:var(--mut);margin:0}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .85s ease,transform .85s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+/* revival sequence */
+.seq{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.seq::before{content:"";position:absolute;left:4%;right:4%;top:34px;height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 16px)}
+.stage{background:var(--panel);border:1px solid var(--line);padding:26px 22px;position:relative;transition:border-color .3s,transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.stage:hover{border-color:var(--nec);transform:translateY(-6px)}
+.stage .glyph{width:68px;height:68px;border:1px solid var(--line);display:grid;place-items:center;font-size:22px;color:var(--nec);background:var(--panel2);margin-bottom:18px;position:relative;z-index:1;transition:.35s}
+.stage:hover .glyph{box-shadow:0 0 28px rgba(74,222,128,.4);color:#b7ffd2}
+.stage h3{margin:0 0 6px;font-size:16px;letter-spacing:.05em;text-transform:uppercase}
+.stage p{color:var(--mut);font-size:13.5px;margin:0}
+.stage .pct{margin-top:16px;color:var(--ember);font-size:12.5px;letter-spacing:.08em}
+/* glitch title */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;opacity:0;pointer-events:none}
+.glitch:hover::before{opacity:.85;color:var(--blood);animation:gl1 .32s steps(2) infinite}
+.glitch:hover::after{opacity:.85;color:var(--nec);animation:gl2 .32s steps(2) infinite}
+@keyframes gl1{0%{transform:translate(-3px,1px);clip-path:inset(12% 0 55% 0)}50%{transform:translate(3px,-1px);clip-path:inset(58% 0 8% 0)}100%{transform:translate(-2px,0);clip-path:inset(30% 0 40% 0)}}
+@keyframes gl2{0%{transform:translate(3px,-1px);clip-path:inset(60% 0 5% 0)}50%{transform:translate(-3px,1px);clip-path:inset(8% 0 70% 0)}100%{transform:translate(2px,0);clip-path:inset(42% 0 28% 0)}}
+/* services table-ish */
+.duo{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:28px}
+.panel h3{margin:0 0 4px;font-size:17px;letter-spacing:.05em;text-transform:uppercase}
+.panel .hint{font-size:13px;margin-bottom:20px}
+.svc{display:grid;gap:0}
+.svc-row{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px dashed var(--line);font-size:14px;transition:background .25s,padding-left .25s}
+.svc-row:last-child{border-bottom:0}
+.svc-row:hover{background:rgba(74,222,128,.05);padding-left:12px}
+.svc-row small{display:block;color:var(--mut);font-size:12px}
+.svc-row .up{color:var(--nec);font-variant-numeric:tabular-nums}
+.svc-row .state{font-size:11px;letter-spacing:.1em;padding:4px 10px;border:1px solid}
+.state.alive{color:var(--nec);border-color:#245c38}
+.state.rising{color:var(--ember);border-color:#6b3a1e}
+.state.dead{color:var(--blood);border-color:#5c2424}
+.bars{display:grid;gap:16px}
+.bar-row{display:grid;grid-template-columns:128px 1fr 48px;gap:13px;align-items:center;font-size:13px}
+.bar-row span{color:var(--mut)}
+.bar{height:9px;background:#060b08;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--nec) 0 7px,#2ea85c 7px 14px);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.bar i.ember{background:repeating-linear-gradient(90deg,var(--ember) 0 7px,#d95d28 7px 14px)}
+.bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+.truth{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.truth .panel p{color:var(--mut);font-size:13.5px;margin:0}
+.truth .k{color:var(--ember);letter-spacing:.18em;font-size:11px;text-transform:uppercase}
+footer{margin-top:88px;border-top:1px solid var(--line);padding-top:26px;color:var(--mut);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:960px){
+ .hero{grid-template-columns:1fr;padding-top:36px}
+ .seq{grid-template-columns:repeat(2,1fr)}.seq::before{display:none}
+ .duo,.truth{grid-template-columns:1fr}
+ nav{margin-left:0}
+}
+@media(max-width:540px){.seq{grid-template-columns:1fr}.vitals{grid-template-columns:1fr}.vitals div{border-right:0;border-bottom:1px solid var(--line)}.wrap{padding:0 18px 70px}.bar-row{grid-template-columns:96px 1fr 44px}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+ .reveal{opacity:1;transform:none}
+ .scanlines{display:none}
+}
 </style>
 </head>
 <body>
+<canvas id="embers" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
 <div class="wrap">
-<div class="top">
-  <div>
-    <h1>Necro<span>Ops</span> revival console</h1>
-    <p class="lede">When a service dies, NecroOps walks it back: detect the failure, isolate the blast radius, replay what is safe, and verify before declaring it alive.</p>
-  </div>
-  <div class="clock"><small>Local time</small><b id="clock">--:--:--</b><small id="date"></small></div>
-</div>
-<div class="sim"><b>SIMULATED PROTOTYPE</b> — this console replays a scripted incident in your browser. No real infrastructure is connected, probed or revived from this page.</div>
+  <header>
+    <div class="brand">NECRO<span>OPS</span><small>incident revival console</small></div>
+    <nav aria-label="Sections">
+      <a href="#sequence">sequence</a><a href="#services">services</a><a href="#truth">truth</a>
+    </nav>
+    <span class="status-pill"><i></i>SIMULATION</span>
+  </header>
 
-<div class="grid">
-  <section class="panel">
-    <h2>Revival sequence</h2>
-    <p class="hint">The run advances on a timer so the recovery model can be inspected stage by stage.</p>
-    <div class="timeline" id="timeline">
-      <div class="step"><b>Detect</b><span>Health signal lost; incident opened with timestamp.</span></div>
-      <div class="step"><b>Isolate</b><span>Failing component fenced off from healthy traffic.</span></div>
-      <div class="step"><b>Diagnose</b><span>Last known-good state compared against the failure.</span></div>
-      <div class="step"><b>Replay</b><span>Safe operations re-applied in recorded order.</span></div>
-      <div class="step"><b>Verify</b><span>Deterministic checks must pass before reopening.</span></div>
-      <div class="step"><b>Declare alive</b><span>Traffic restored gradually, receipt written.</span></div>
+  <div class="hero">
+    <div>
+      <div class="prompt">operator@necroops:~$ <b>revive --incident last-night</b></div>
+      <h1><span class="dead">Dead</span> systems,<br>brought <span class="alive">back</span>.</h1>
+      <p class="lede">NecroOps walks a fallen service through a scripted revival: detect the corpse, read the last logs, restore in order, verify the heartbeat. The embers on this page scatter from your cursor — the console is awake.</p>
+      <div class="cta-row">
+        <a class="btn primary magnetic" href="#sequence">Run the sequence</a>
+        <a class="btn ghost magnetic" href="#truth">What is real here</a>
+      </div>
+      <p class="hero-note"><b>Simulated prototype.</b> The incident, log lines and figures are scripted locally and labelled as such. No real infrastructure is connected, probed or revived.</p>
     </div>
-    <div class="bar" aria-hidden="true"><i id="progress"></i></div>
-    <p class="hint" id="stageLabel" style="margin-top:10px">Stage 0 of 6</p>
-  </section>
-  <section class="panel">
-    <h2>Incident log</h2>
-    <p class="hint">Scripted log lines for the simulated run.</p>
-    <div class="term" id="term" aria-live="off"></div>
-  </section>
-</div>
-
-<div class="stats">
-  <div class="stat"><small>Simulated revivals</small><div class="num" data-count="342">0</div><p>Scripted runs completed in testing.</p></div>
-  <div class="stat"><small>Verified before reopen</small><div class="num" data-count="100">0</div><p>Percent of runs gated by checks.</p></div>
-  <div class="stat"><small>Unsafe replays refused</small><div class="num" data-count="57">0</div><p>Operations the model declines to repeat.</p></div>
-  <div class="stat"><small>Median simulated recovery</small><div class="num"><span data-count="94">0</span>s</div><p>Across scripted incident fixtures.</p></div>
-</div>
-
-<section class="panel" style="margin-top:14px">
-  <h2>Privacy &amp; security</h2>
-  <p class="hint">A prototype that touches nothing is the safest kind of demo.</p>
-  <div class="cols">
-    <div><b>No connections</b><ul><li>Content Security Policy blocks all network calls</li><li>No endpoints, tokens or credentials on this page</li><li>Log lines are generated locally</li></ul></div>
-    <div><b>No persistence</b><ul><li>No cookies or local storage writes</li><li>Run state lives only in page memory</li><li>Reloading restarts the simulation</li></ul></div>
-    <div><b>Honest scope</b><ul><li>Labelled a simulated prototype throughout</li><li>Figures describe scripted fixtures, not production</li><li>Verification gates shown, never bypassed</li></ul></div>
+    <div class="term" id="term">
+      <div class="term-bar"><span class="sq r"></span><span class="sq a"></span><span class="sq g"></span><span>revival.log — simulated</span></div>
+      <div class="term-body" id="termBody" aria-label="Simulated revival log"></div>
+      <div class="vitals">
+        <div><small>Services revived</small><b><span data-count="9">0</span><em>/11</em></b></div>
+        <div><small>Time to heartbeat</small><b><span data-count="47">0</span><em>s</em></b></div>
+        <div><small>Data loss</small><b><span data-count="0">0</span><em> rows</em></b></div>
+      </div>
+    </div>
   </div>
-</section>
-<footer>NecroOps — simulated incident-revival prototype. Nothing on this page operates real systems.</footer>
+
+  <section id="sequence">
+    <div class="sec-head reveal">
+      <div class="eyebrow">The revival sequence</div>
+      <h2><span class="glitch" data-text="Four rites, in order">Four rites, in order</span></h2>
+      <p class="hint">Hover the heading. Then read the rites: order is the whole trick — revive the database before the workers that write to it, never after.</p>
+    </div>
+    <div class="seq">
+      <article class="stage reveal"><div class="glyph">01</div><h3>Detect</h3><p>Health checks declare a service dead only after repeated, confirmed silence — not one missed beat.</p><div class="pct">CONFIDENCE 99% · SIMULATED</div></article>
+      <article class="stage reveal"><div class="glyph">02</div><h3>Autopsy</h3><p>Last logs and exit codes are read before anything restarts, so the cause is recorded, not erased.</p><div class="pct">CAUSE LOGGED · SIMULATED</div></article>
+      <article class="stage reveal"><div class="glyph">03</div><h3>Restore</h3><p>Dependencies come back in declared order, each verified before the next is allowed to start.</p><div class="pct">ORDER ENFORCED · SIMULATED</div></article>
+      <article class="stage reveal"><div class="glyph">04</div><h3>Verify</h3><p>A heartbeat is not enough: synthetic checks must pass before traffic returns to the service.</p><div class="pct">CHECKS GREEN · SIMULATED</div></article>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="sec-head reveal">
+      <div class="eyebrow">The graveyard ledger</div>
+      <h2>Who is back, who is not</h2>
+      <p class="hint">Simulated fleet state. One service stays dead on purpose in this demo — honest consoles show the failures too.</p>
+    </div>
+    <div class="duo">
+      <div class="panel reveal">
+        <h3>Service states</h3>
+        <p class="hint">Scripted entries, generated locally.</p>
+        <div class="svc">
+          <div class="svc-row"><span>api-gateway<small>revived in 12s · checks green</small></span><span class="up">99.98%</span><span class="state alive">ALIVE</span></div>
+          <div class="svc-row"><span>primary-db<small>restored from snapshot · verified</small></span><span class="up">99.95%</span><span class="state alive">ALIVE</span></div>
+          <div class="svc-row"><span>job-workers<small>3 of 4 back · draining queue</small></span><span class="up">98.71%</span><span class="state rising">RISING</span></div>
+          <div class="svc-row"><span>cache-layer<small>warming · hit rate climbing</small></span><span class="up">97.40%</span><span class="state rising">RISING</span></div>
+          <div class="svc-row"><span>legacy-reports<small>restore refused · corrupt snapshot</small></span><span class="up">—</span><span class="state dead">DEAD</span></div>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>Revival readiness</h3>
+        <p class="hint">How prepared each layer is for the next incident. Simulated.</p>
+        <div class="bars">
+          <div class="bar-row"><span>Snapshots</span><div class="bar"><i data-w="92"></i></div><b>92%</b></div>
+          <div class="bar-row"><span>Runbooks</span><div class="bar"><i data-w="84"></i></div><b>84%</b></div>
+          <div class="bar-row"><span>Order graph</span><div class="bar"><i data-w="78"></i></div><b>78%</b></div>
+          <div class="bar-row"><span>Synthetic checks</span><div class="bar"><i class="ember" data-w="63"></i></div><b>63%</b></div>
+          <div class="bar-row"><span>Legacy coverage</span><div class="bar"><i class="ember" data-w="31"></i></div><b>31%</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="truth">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Straight answers</div>
+      <h2>Privacy, security, limits</h2>
+    </div>
+    <div class="truth">
+      <div class="panel reveal"><div class="k">Privacy</div><h3>Nothing leaves</h3><p>One self-contained file. No external requests, no credentials, no cookies, no storage. The embers are drawn locally and forget you instantly.</p></div>
+      <div class="panel reveal"><div class="k">Security</div><h3>Locked down</h3><p>A Content Security Policy blocks network calls, forms and framing sources. This console holds no keys and can reach no infrastructure.</p></div>
+      <div class="panel reveal"><div class="k">Honest limits</div><h3>Prototype, not a product</h3><p>Revival here is a scripted demonstration. Real recovery needs real backups, tested restores and human judgement — no console resurrects data that was never saved.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>NecroOps — incident revival console preview. Simulated data only.</span>
+    <span>respects reduced-motion · works offline · keyboard navigable</span>
+  </footer>
 </div>
 <script>
+(function(){
 "use strict";
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-function tick(){const d=new Date();$("#clock").textContent=d.toLocaleTimeString([],{hour12:false});
-$("#date").textContent=d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});}
-tick();setInterval(tick,1000);
-$$("[data-count]").forEach(el=>{const end=+el.dataset.count,t0=performance.now();
-(function step(t){const p=Math.min(1,(t-t0)/1500);el.textContent=Math.round(end*(1-Math.pow(1-p,3)));
-if(p<1)requestAnimationFrame(step);})(t0);});
-const steps=$$(".step"),bar=$("#progress"),label=$("#stageLabel");
-const lines=[["bad","[detect] health signal lost for simulated service api-2"],
-["warn","[isolate] fencing api-2 from healthy traffic"],
-["dim","[diagnose] diffing last known-good snapshot"],
-["warn","[replay] re-applying 14 recorded safe operations"],
-["dim","[replay] refusing 2 operations marked non-idempotent"],
-["ok","[verify] deterministic checks passed 18/18"],
-["ok","[alive] traffic restored in stages; receipt written"]];
-const term=$("#term");let stage=0,li=0;
-function addLine(){if(li>=lines.length)return;const[kind,text]=lines[li++];
-const d=document.createElement("div");d.className=kind;
-d.textContent=new Date().toLocaleTimeString([],{hour12:false})+"  "+text;
-term.append(d);}
-function advance(){steps.forEach((s,i)=>{s.className="step"+(i<stage?" done":i===stage?" now":"");});
-bar.style.width=Math.round(stage/steps.length*100)+"%";
-label.textContent=stage>=steps.length?"Sequence complete — simulated service declared alive":
-"Stage "+(stage+1)+" of "+steps.length+" in progress";
-addLine();if(stage===3)addLine();
-stage++;if(stage>steps.length){stage=0;li=0;term.textContent="";}}
-advance();setInterval(advance,2600);
-const cur=document.createElement("div");cur.innerHTML='<span class="dim">necroops&gt;</span> <span class="cursor"></span>';
-term.after(cur);
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var fine=window.matchMedia("(pointer: fine)").matches;
+var root=document.documentElement;
+/* ember particle field: rises, drifts, scatters from pointer */
+var canvas=document.getElementById("embers"),ctx=canvas.getContext("2d");
+var W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1);
+var mouse={x:-9999,y:-9999};
+var COUNT=window.innerWidth<640?55:110;
+var parts=[];
+function spawn(p,anywhere){
+  p.x=Math.random()*W;
+  p.y=anywhere?Math.random()*H:H+8;
+  p.r=.8+Math.random()*2.1;
+  p.vy=-(.22+Math.random()*.65);
+  p.vx=(Math.random()-.5)*.22;
+  p.life=0;p.max=420+Math.random()*420;
+  p.ember=Math.random()<.34;
+  return p;
+}
+function size(){
+  W=window.innerWidth;H=window.innerHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+size();window.addEventListener("resize",size);
+for(var i=0;i<COUNT;i++)parts.push(spawn({},true));
+function drawEmbers(){
+  ctx.clearRect(0,0,W,H);
+  for(var j=0;j<parts.length;j++){
+    var p=parts[j];
+    p.life++;
+    var dx=p.x-mouse.x,dy=p.y-mouse.y,d2=dx*dx+dy*dy;
+    if(d2<19600){ /* within 140px: scatter */
+      var d=Math.sqrt(d2)||1,f=(140-d)/140*1.9;
+      p.x+=dx/d*f;p.y+=dy/d*f;
+    }
+    p.x+=p.vx+Math.sin((p.life+j*37)*.02)*.18;
+    p.y+=p.vy;
+    if(p.y<-10||p.life>p.max)spawn(p,false);
+    var fade=Math.min(1,p.life/50)*Math.min(1,(p.max-p.life)/90);
+    var tw=.55+.45*Math.sin(p.life*.11+j);
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.ember
+      ?"rgba(255,122,60,"+(.75*fade*tw)+")"
+      :"rgba(74,222,128,"+(.6*fade*tw)+")";
+    ctx.fill();
+  }
+  if(!reduced)requestAnimationFrame(drawEmbers);
+}
+if(reduced){drawEmbers();}else{requestAnimationFrame(drawEmbers);}
+if(fine){
+  window.addEventListener("pointermove",function(e){
+    mouse.x=e.clientX;mouse.y=e.clientY;
+    root.style.setProperty("--mx",(e.clientX/window.innerWidth*100)+"%");
+    root.style.setProperty("--my",(e.clientY/window.innerHeight*100)+"%");
+  },{passive:true});
+  window.addEventListener("pointerleave",function(){mouse.x=-9999;mouse.y=-9999;});
+}
+/* terminal tilt + magnetic buttons */
+var term=document.getElementById("term");
+if(fine&&!reduced){
+  term.addEventListener("pointermove",function(e){
+    var r=term.getBoundingClientRect();
+    var px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    term.style.transform="perspective(1050px) rotateY("+((px-.5)*7)+"deg) rotateX("+((.5-py)*6)+"deg)";
+  });
+  term.addEventListener("pointerleave",function(){term.style.transform="";});
+  document.querySelectorAll(".magnetic").forEach(function(el){
+    el.addEventListener("pointermove",function(e){
+      var r=el.getBoundingClientRect();
+      el.style.transform="translate("+((e.clientX-(r.left+r.width/2))*.22)+"px,"+((e.clientY-(r.top+r.height/2))*.32)+"px)";
+    });
+    el.addEventListener("pointerleave",function(){el.style.transform="";});
+  });
+}
+/* typewriter revival log */
+var lines=[
+ '<span class="t">[03:12:04]</span> <span class="err">FLATLINE</span> api-gateway missed 5 heartbeats',
+ '<span class="t">[03:12:05]</span> autopsy: exit code 137, memory ceiling hit',
+ '<span class="t">[03:12:07]</span> order graph resolved: db -> cache -> api -> workers',
+ '<span class="t">[03:12:19]</span> <span class="ok">HEARTBEAT</span> primary-db restored, snapshot verified',
+ '<span class="t">[03:12:31]</span> <span class="ok">HEARTBEAT</span> api-gateway answering synthetic checks',
+ '<span class="t">[03:12:44]</span> <span class="warn">RISING</span> job-workers 3/4, queue draining',
+ '<span class="t">[03:12:51]</span> <span class="err">REFUSED</span> legacy-reports snapshot corrupt, left dead',
+ '<span class="t">[03:12:52]</span> <span class="dim">revival complete: 9/11 alive, 0 rows lost (simulated)</span>'
+];
+var body=document.getElementById("termBody");
+function plain(html){var d=document.createElement("div");d.innerHTML=html;return d.textContent;}
+if(reduced){
+  lines.forEach(function(l){
+    var p=document.createElement("p");p.className="line";p.innerHTML=l;body.appendChild(p);
+  });
+}else{
+  var li=0;
+  function typeLine(){
+    if(li>=lines.length){
+      var end=document.createElement("p");end.className="line";
+      end.innerHTML='<span class="ok">operator@necroops:~$</span> <span class="cursor"></span>';
+      body.appendChild(end);return;
+    }
+    var html=lines[li],text=plain(html),p=document.createElement("p");
+    p.className="line";body.appendChild(p);
+    var ci=0;
+    (function tick(){
+      ci+=2;
+      p.textContent=text.slice(0,ci);
+      if(ci<text.length){setTimeout(tick,13);}
+      else{p.innerHTML=html;li++;setTimeout(typeLine,340);}
+    })();
+  }
+  typeLine();
+}
+/* reveal + counters + bars */
+function count(el){
+  var target=+el.getAttribute("data-count"),t0=null;
+  if(reduced){el.textContent=target;return;}
+  function step(t){
+    if(!t0)t0=t;var p=Math.min(1,(t-t0)/1300);
+    el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(!en.isIntersecting)return;
+    en.target.classList.add("in");
+    en.target.querySelectorAll("[data-count]").forEach(count);
+    en.target.querySelectorAll(".bar i").forEach(function(b){b.style.width=b.getAttribute("data-w")+"%";});
+    io.unobserve(en.target);
+  });
+},{threshold:.16});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+/* vitals counters are above the fold */
+document.querySelectorAll(".vitals [data-count]").forEach(count);
+})();
 </script>
 </body>
 </html>
