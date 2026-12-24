@@ -75,7 +75,7 @@ The current public audit artifact is:
 docs/audit/necroops-fixture-mode-audit-log.json
 ```
 
-**Complete audit artifact SHA-256:** `ea88f8ea72a45686e3620ee480569e36877e1a16d7d27100e98d06e77104d0ad`
+**Complete audit artifact SHA-256:** `d6674ec2c875d8897e0d3408c923866b5659660e82669cd5ff122642d2866e9b`
 
 This digest is refreshed from the exact source revision by `npm run audit:refresh`. The complete inventory includes `api/index.js` and `vercel.json`, and `npm run audit:verify` checks it before submission.
 
