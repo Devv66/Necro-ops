@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>NecroOps — Incident Revival Console</title>
 <style>
-:root{--void:#050807;--panel:#0a100d;--panel2:#0e1712;--line:#1d2f24;--ink:#d9f2e2;--mut:#7d9a88;--nec:#4ade80;--ember:#ff7a3c;--blood:#f25555;--mx:50%;--my:28%;--prog:0}
+:root{--void:#080d0a;--panel:#101914;--panel2:#162219;--line:#33513f;--ink:#f4fcf6;--mut:#c2d8c9;--nec:#63f59b;--ember:#ffa066;--blood:#ff7d7d;--mx:50%;--my:28%;--prog:0}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--void);color:var(--ink);font:15px/1.65 ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;overflow-x:hidden}
@@ -151,6 +151,26 @@ footer{margin-top:92px;border-top:1px solid var(--line);padding-top:26px;color:v
  .scanlines,.ghost-trail{display:none}
  .scard{position:static}
 }
+
+/* Professional typography pass: crisp sans for reading, mono only for terminal data */
+body{font:16px/1.68 Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal}
+h1,h2,h3,.brand,.btn{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+h1{letter-spacing:-.025em;font-weight:800}
+h1 .dead{color:#a9c6b3;-webkit-text-stroke:0}
+h1 .alive{text-shadow:0 0 22px rgba(99,245,155,.45)}
+h2{letter-spacing:-.02em;font-weight:750}
+.lede,.hint{color:#d7e9dc;font-size:17px}
+.prompt,.term-body,.status-pill,.eyebrow,.scroll-cue,.ecg-band .cap,code,kbd{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.scanlines{opacity:.10}
+.vignette{background:radial-gradient(720px circle at var(--mx) var(--my),rgba(99,245,155,.13),transparent 60%),radial-gradient(120% 90% at 50% 40%,transparent 58%,rgba(0,0,0,.42))}
+.brand{font-size:17px;letter-spacing:.14em}
+.brand small{font-size:13px;color:var(--mut)}
+nav a{color:#cfe3d6;font-weight:550}
+.status-pill{font-size:12.5px;color:#8ff7b4;border-color:#356b47;background:rgba(14,34,22,.92)}
+.hero-note{color:#c9ded0;font-size:13.5px}
+.vitals small{font-size:11.5px;color:#b9d2c1}
+.term-bar{color:#c2d8c9;font-size:12.5px}
+small,.cap{color:var(--mut)}
 </style>
 </head>
 <body>
