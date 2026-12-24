@@ -315,10 +315,11 @@ function localFixtureSessionHeader(req, engine, signingKey, now, productionRunti
 }
 
 function staticIndex(res, publicDir, pathname) {
-  if (pathname !== '/' && pathname !== '/index.html') {
+  const pages = { '/': 'index.html', '/index.html': 'index.html', '/dashboard.html': 'dashboard.html' };
+  if (!pages[pathname]) {
     return sendText(res, 404, 'Not found.');
   }
-  const indexPath = path.join(publicDir, 'index.html');
+  const indexPath = path.join(publicDir, pages[pathname]);
   if (!fs.existsSync(indexPath)) return sendText(res, 500, 'Dashboard asset is missing.');
   return sendText(res, 200, fs.readFileSync(indexPath, 'utf8'), 'text/html; charset=utf-8');
 }
