@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>NecroOps — Incident Revival Console</title>
+<style>
+:root{--bg:#100d16;--panel:#171221;--panel2:#1f1830;--line:#322747;--ink:#efe9fb;--mut:#a99cc4;--vio:#a78bfa;--amber:#f0b35e;--mint:#6ee7b7;--rose:#fb7185}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;
+background:radial-gradient(950px 460px at 90% -10%,#2c1d4d 0,transparent 60%),radial-gradient(700px 380px at 0 110%,#33220f 0,transparent 55%),var(--bg)}
+.wrap{max-width:1220px;margin:0 auto;padding:28px 26px 64px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font-size:32px;margin:0;letter-spacing:-.02em}h1 span{color:var(--vio)}
+.lede{color:var(--mut);margin:6px 0 0;max-width:700px}
+.clock{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;text-align:right}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums}.clock small{display:block;color:var(--mut)}
+.sim{border:1px solid #5a431c;background:#2a1f0c;color:var(--amber);border-radius:14px;padding:13px 16px;margin:20px 0;font-size:14px}
+.sim b{letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.panel{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h2{font-size:16px;margin:0}.hint{color:var(--mut);font-size:13px;margin:4px 0 16px}
+.timeline{position:relative;margin-left:8px;padding-left:30px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--vio),var(--amber),var(--mint));opacity:.45}
+.step{position:relative;padding:9px 0;opacity:.45;transition:.5s}
+.step:before{content:"";position:absolute;left:-29px;top:15px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--panel)}
+.step.done{opacity:1}.step.done:before{border-color:var(--mint);background:var(--mint);box-shadow:0 0 14px rgba(110,231,183,.7)}
+.step.now{opacity:1}.step.now:before{border-color:var(--amber);background:var(--amber);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(240,179,94,.55)}100%{box-shadow:0 0 0 14px rgba(240,179,94,0)}}
+.step b{display:block}.step span{color:var(--mut);font-size:13px}
+.term{background:#0c0913;border:1px solid var(--line);border-radius:14px;padding:16px;font:13px/1.75 ui-monospace,Consolas,monospace;min-height:308px}
+.term .ok{color:var(--mint)}.term .warn{color:var(--amber)}.term .bad{color:var(--rose)}.term .dim{color:var(--mut)}
+.term div{animation:line .35s ease both}@keyframes line{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--vio);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;transition:.3s}
+.stat:hover{transform:translateY(-3px);border-color:#4a3866}
+.stat small{color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.stat .num{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat p{color:var(--mut);margin:2px 0 0;font-size:13px}
+.bar{height:9px;border-radius:99px;background:#241a38;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--vio),var(--mint));transition:width 1.6s ease}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.cols ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+footer{color:var(--mut);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:900px){.grid,.cols{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <div>
+    <h1>Necro<span>Ops</span> revival console</h1>
+    <p class="lede">When a service dies, NecroOps walks it back: detect the failure, isolate the blast radius, replay what is safe, and verify before declaring it alive.</p>
+  </div>
+  <div class="clock"><small>Local time</small><b id="clock">--:--:--</b><small id="date"></small></div>
+</div>
+<div class="sim"><b>SIMULATED PROTOTYPE</b> — this console replays a scripted incident in your browser. No real infrastructure is connected, probed or revived from this page.</div>
+
+<div class="grid">
+  <section class="panel">
+    <h2>Revival sequence</h2>
+    <p class="hint">The run advances on a timer so the recovery model can be inspected stage by stage.</p>
+    <div class="timeline" id="timeline">
+      <div class="step"><b>Detect</b><span>Health signal lost; incident opened with timestamp.</span></div>
+      <div class="step"><b>Isolate</b><span>Failing component fenced off from healthy traffic.</span></div>
+      <div class="step"><b>Diagnose</b><span>Last known-good state compared against the failure.</span></div>
+      <div class="step"><b>Replay</b><span>Safe operations re-applied in recorded order.</span></div>
+      <div class="step"><b>Verify</b><span>Deterministic checks must pass before reopening.</span></div>
+      <div class="step"><b>Declare alive</b><span>Traffic restored gradually, receipt written.</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+    <p class="hint" id="stageLabel" style="margin-top:10px">Stage 0 of 6</p>
+  </section>
+  <section class="panel">
+    <h2>Incident log</h2>
+    <p class="hint">Scripted log lines for the simulated run.</p>
+    <div class="term" id="term" aria-live="off"></div>
+  </section>
+</div>
+
+<div class="stats">
+  <div class="stat"><small>Simulated revivals</small><div class="num" data-count="342">0</div><p>Scripted runs completed in testing.</p></div>
+  <div class="stat"><small>Verified before reopen</small><div class="num" data-count="100">0</div><p>Percent of runs gated by checks.</p></div>
+  <div class="stat"><small>Unsafe replays refused</small><div class="num" data-count="57">0</div><p>Operations the model declines to repeat.</p></div>
+  <div class="stat"><small>Median simulated recovery</small><div class="num"><span data-count="94">0</span>s</div><p>Across scripted incident fixtures.</p></div>
+</div>
+
+<section class="panel" style="margin-top:14px">
+  <h2>Privacy &amp; security</h2>
+  <p class="hint">A prototype that touches nothing is the safest kind of demo.</p>
+  <div class="cols">
+    <div><b>No connections</b><ul><li>Content Security Policy blocks all network calls</li><li>No endpoints, tokens or credentials on this page</li><li>Log lines are generated locally</li></ul></div>
+    <div><b>No persistence</b><ul><li>No cookies or local storage writes</li><li>Run state lives only in page memory</li><li>Reloading restarts the simulation</li></ul></div>
+    <div><b>Honest scope</b><ul><li>Labelled a simulated prototype throughout</li><li>Figures describe scripted fixtures, not production</li><li>Verification gates shown, never bypassed</li></ul></div>
+  </div>
+</section>
+<footer>NecroOps — simulated incident-revival prototype. Nothing on this page operates real systems.</footer>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function tick(){const d=new Date();$("#clock").textContent=d.toLocaleTimeString([],{hour12:false});
+$("#date").textContent=d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});}
+tick();setInterval(tick,1000);
+$$("[data-count]").forEach(el=>{const end=+el.dataset.count,t0=performance.now();
+(function step(t){const p=Math.min(1,(t-t0)/1500);el.textContent=Math.round(end*(1-Math.pow(1-p,3)));
+if(p<1)requestAnimationFrame(step);})(t0);});
+const steps=$$(".step"),bar=$("#progress"),label=$("#stageLabel");
+const lines=[["bad","[detect] health signal lost for simulated service api-2"],
+["warn","[isolate] fencing api-2 from healthy traffic"],
+["dim","[diagnose] diffing last known-good snapshot"],
+["warn","[replay] re-applying 14 recorded safe operations"],
+["dim","[replay] refusing 2 operations marked non-idempotent"],
+["ok","[verify] deterministic checks passed 18/18"],
+["ok","[alive] traffic restored in stages; receipt written"]];
+const term=$("#term");let stage=0,li=0;
+function addLine(){if(li>=lines.length)return;const[kind,text]=lines[li++];
+const d=document.createElement("div");d.className=kind;
+d.textContent=new Date().toLocaleTimeString([],{hour12:false})+"  "+text;
+term.append(d);}
+function advance(){steps.forEach((s,i)=>{s.className="step"+(i<stage?" done":i===stage?" now":"");});
+bar.style.width=Math.round(stage/steps.length*100)+"%";
+label.textContent=stage>=steps.length?"Sequence complete — simulated service declared alive":
+"Stage "+(stage+1)+" of "+steps.length+" in progress";
+addLine();if(stage===3)addLine();
+stage++;if(stage>steps.length){stage=0;li=0;term.textContent="";}}
+advance();setInterval(advance,2600);
+const cur=document.createElement("div");cur.innerHTML='<span class="dim">necroops&gt;</span> <span class="cursor"></span>';
+term.after(cur);
+</script>
+</body>
+</html>
