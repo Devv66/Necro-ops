@@ -15,7 +15,7 @@ NecroOps is a local fixture FinOps prototype. It does not connect to AWS or perf
 
 The source-controlled audit record is `docs/audit/necroops-fixture-mode-audit-log.json`. Its generator is `npm run audit:refresh`, and its integrity check is `npm run audit:verify`.
 
-**Complete audit artifact SHA-256:** `6c847805bfd7bcea87af77bb091247ff802a1947da405b4929fc89ee73536e01`
+**Complete audit artifact SHA-256:** `f769b30cd5761c6555023afe095ebd9b71e789e67fc72373846d6cee7355d950`
 
 The digest is updated by the audit generator. Verify the published source revision with `npm run ci` and `npm run audit:verify`.
 
