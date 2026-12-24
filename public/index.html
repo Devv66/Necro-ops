@@ -55,7 +55,32 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
     @media(max-width:850px) { header { align-items:flex-start; flex-direction:column; } .badges { justify-content:flex-start; } .notice,main,.footer-note { margin-left:16px; margin-right:16px; } main { grid-template-columns:minmax(0,1fr); } }
     @media(max-width:400px) { .notice,main,.footer-note { margin-left:12px; margin-right:12px; } .card { padding:16px; } .metrics { grid-template-columns:1fr; } .resource { align-items:flex-start; flex-wrap:wrap; } .resource > :first-child { flex:1 1 160px; } .amount { flex-basis:100%; text-align:left; } }
-  </style>
+  
+    /* NecroOps command deck — original redesign */
+    body{background:radial-gradient(900px 500px at 85% -10%,rgba(157,78,221,.22),transparent 60%),radial-gradient(800px 480px at -10% 20%,rgba(0,245,212,.12),transparent 55%),#060913}
+    header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+    .deck{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1220px;margin:20px auto 0;padding:0 0}
+    .deck article{background:linear-gradient(160deg,#121a2e,#0b101e);border:1px solid #2c3a57;border-radius:16px;padding:16px;position:relative;overflow:hidden;animation:rise .7s ease both}
+    .deck article:nth-child(2){animation-delay:.08s}.deck article:nth-child(3){animation-delay:.16s}.deck article:nth-child(4){animation-delay:.24s}
+    .deck article:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--red));background-size:200% 100%;animation:flow 4s linear infinite}
+    .deck b{display:block;font-size:11px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+    .deck strong{display:block;font-size:22px;margin:8px 0 4px}
+    .deck span{font-size:12px;color:#93a5bf;line-height:1.5}
+    .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px;animation:pulse 1.6s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(36,209,139,.5)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+    @keyframes flow{to{background-position:200% 0}}
+    @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .card{animation:rise .7s ease both;border-radius:18px}
+    .resource{transition:transform .25s ease,border-color .25s ease}
+    .resource:hover{transform:translateX(5px);border-color:var(--cyan)}
+    button{transition:transform .15s ease,filter .15s ease}button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12)}
+    .trust{max-width:1220px;margin:0 auto 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .trust article{border:1px dashed #35507a;border-radius:14px;padding:15px;background:rgba(13,20,38,.72)}
+    .trust h3{margin:0 0 6px;font-size:13px;letter-spacing:.6px}.trust p{margin:0;color:#9db0ca;font-size:12px;line-height:1.6}
+    @media(max-width:900px){.deck,.trust{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.deck,.trust{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
   <header>
@@ -69,7 +94,13 @@
     <a href="https://console.aws.amazon.com/" target="_blank" rel="noopener noreferrer">Open AWS Console ↗</a>
   </div>
 
-  <main>
+  <section class="deck" aria-label="Command deck">
+      <article><b><span class="pulse"></span>Graveyard scan</b><strong>5 fixtures</strong><span>Local scenario catalog, refreshed from the in-memory engine.</span></article>
+      <article><b>Cost leak model</b><strong>$1,050 / mo</strong><span>Modeled waste at reset. A projection, never a cloud bill.</span></article>
+      <article><b>Safety gate</b><strong>Cent-exact</strong><span>Exhaustive integer-cent check runs before any state change.</span></article>
+      <article><b>Receipt</b><strong>SHA-256</strong><span>Every simulated cleanup leaves a verifiable local digest.</span></article>
+    </section>
+<main>
     <section class="card">
       <div class="eyebrow">LOCAL FIXTURE RISK INDEX</div>
       <h2>Modeled scenario state</h2>
@@ -97,7 +128,12 @@
       </div>
     </section>
   </main>
-  <div class="footer-note">The workflow button runs an exhaustive local integer-cent-domain check before changing the simulator’s local state. Reset Local Fixture Scenario restores all five fixtures to the initial 88% risk and $1,050/month modeled state for this browser demo session. Neither action invokes Kiro, AWS, CloudWatch, Cost Explorer, or a cloud-remediation API.</div>
+  <section class="trust" aria-label="Privacy and security">
+      <article><h3>PRIVACY BY DESIGN</h3><p>No AWS account, credentials, or customer data are connected. The scenario lives in local memory for this demo session only.</p></article>
+      <article><h3>SECURITY GATE</h3><p>Explicit fixture target only. The workflow refuses unknown resources and verifies the full cent domain before transitioning state.</p></article>
+      <article><h3>HONEST SCOPE</h3><p>Simulated FinOps prototype. Savings are modeled, receipts are unsigned, and no cloud resource is created, changed, or deleted.</p></article>
+    </section>
+<div class="footer-note">The workflow button runs an exhaustive local integer-cent-domain check before changing the simulator’s local state. Reset Local Fixture Scenario restores all five fixtures to the initial 88% risk and $1,050/month modeled state for this browser demo session. Neither action invokes Kiro, AWS, CloudWatch, Cost Explorer, or a cloud-remediation API.</div>
 
   <script>
     let telemetry = null;
